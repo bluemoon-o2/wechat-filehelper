@@ -3,6 +3,7 @@
 // 仅限本人账号、仅限自己的文件传输助手。使用前请阅读 DISCLAIMER.md。
 import { createClient } from "../lib/filehelper.js";
 import { readHistory, formatBytesShort } from "../lib/history.js";
+import { loginQrContent, renderQrAnsi } from "../lib/qr.js";
 
 const VERSION = "0.1.0";
 
@@ -11,7 +12,7 @@ const HELP = `wechat-filehelper ${VERSION} — 把本地文件/文字发到自�
 仅限本人账号、仅发送到自己的文件传输助手。使用前请阅读 DISCLAIMER.md。
 
 用法:
-  wechat-filehelper login                      生成登录二维码（首次使用）
+  wechat-filehelper login                      在终端打印登录二维码（首次使用）
   wechat-filehelper wait [秒]                  等待扫码确认（默认 300 秒）
   wechat-filehelper status                     查看登录状态
   wechat-filehelper send <文件路径>            发送文件（单文件 ≤100MB）
@@ -156,12 +157,28 @@ try {
     emit({ ok: true, version: VERSION }, VERSION);
   } else if (command === "login") {
     const out = await client.login();
+    const qrContent = loginQrContent(out.uuid);
+    let qrAnsi = "";
+    try {
+      qrAnsi = renderQrAnsi(qrContent);
+    } catch (err) {
+      // 二维码渲染失败不应阻断登录（仍可打开 qrPath 图片）
+      qrAnsi = "";
+    }
+    const payload = {
+      ok: true,
+      state: out.state,
+      qrPath: out.qrPath,
+      expiresInSec: out.expiresInSec,
+    };
+    if (qrAnsi) payload.qrAnsi = qrAnsi;
     emit(
-      { ok: true, state: out.state, qrPath: out.qrPath, expiresInSec: out.expiresInSec },
+      payload,
       (o) =>
-        "二维码已保存: " + o.qrPath + "\n" +
-        "请用本人微信扫码并在手机上确认，然后运行: wechat-filehelper wait 300\n" +
-        "二维码有效期约 " + Math.round(o.expiresInSec / 60) + " 分钟。"
+        (o.qrAnsi ? o.qrAnsi + "\n\n" : "") +
+        "请用本人微信扫码并在手机上确认；确认后运行: wechat-filehelper wait 300\n" +
+        "二维码有效期约 " + Math.round(o.expiresInSec / 60) + " 分钟。\n" +
+        "（若终端二维码无法扫描，可打开图片: " + o.qrPath + "）"
     );
   } else if (command === "wait") {
     const seconds = numFlag(args[0], 300);

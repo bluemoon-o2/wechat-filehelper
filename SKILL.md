@@ -27,10 +27,11 @@ license: MIT
 
 ## 首次登录 / 重新登录
 
-1. 运行 `wechat-filehelper login --json`，得到 `qrPath`。把路径告诉用户，请用户用**本人微信**扫码并在手机上点确认。
-2. 运行 `wechat-filehelper wait 300 --json` 等待。返回 `ok: true` 且 `state: "online"` 即成功。
-3. 若返回 `state: "expired"` 或 `"timeout"`，可重新执行 `wechat-filehelper login --json` 生成新二维码（二维码约 5 分钟有效）；若返回 `state: "rejected"`，说明账号可能不支持网页版登录，停止并建议改用其他官方方式。
-4. 登录状态通常维持约 1 天；遇到 1101/1102、`NOT_LOGGED_IN` 或未登录提示时，走一遍重新登录流程。
+1. 运行 `wechat-filehelper login`（不加 `--json`），CLI 会直接在终端打印可扫描的二维码；请用户用**本人微信**扫码并在手机上点确认。不要让用户去找二维码图片文件。
+2. 如果你的运行环境无法显示 ANSI 彩色输出，改用 `wechat-filehelper login --json`，把返回的 `qrAnsi` 原样输出，或回退到 `qrPath` 指向的图片。
+3. 运行 `wechat-filehelper wait 300 --json` 等待。返回 `ok: true` 且 `state: "online"` 即成功。
+4. 若返回 `state: "expired"` 或 `"timeout"`，可重新执行 `wechat-filehelper login` 生成新二维码（二维码约 5 分钟有效）；若返回 `state: "rejected"`，说明账号可能不支持网页版登录，停止并建议改用其他官方方式。
+5. 登录状态通常维持约 1 天；遇到 1101/1102、`NOT_LOGGED_IN` 或未登录提示时，走一遍重新登录流程。
 
 ## 发文件
 
