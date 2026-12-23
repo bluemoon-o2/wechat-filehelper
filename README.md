@@ -12,8 +12,7 @@
 </p>
 
 <p align="center">
-  <b>把电脑上的文件，一句话发到你自己微信的「文件传输助手」。</b><br>
-  <sub>纯 HTTP · 零依赖 · 不用打开浏览器 · 不写入 <code>~/.local/bin</code></sub>
+  <b>把电脑上的文件，一句话发到你自己微信的「文件传输助手」。</b>
 </p>
 
 <p align="center">
