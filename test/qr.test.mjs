@@ -1,5 +1,5 @@
 // test/qr.test.mjs — 终端二维码渲染的离线测试（不联网、不需要扫码）
-import { loginQrContent, renderQrAnsi } from "../lib/qr.js";
+import { loginQrContent, renderQrAnsi, renderQrForOutput, renderQrText } from "../lib/qr.js";
 
 let passed = 0;
 let failed = 0;
@@ -79,6 +79,34 @@ check("终端二维码只输出 ANSI 背景色模块", () => {
   const ansi = renderQrAnsi(loginQrContent("ansi-check"));
   if (!ansi.includes(ANSI_CELL) || !ansi.includes(ANSI_DARK)) throw new Error("缺少 ANSI 模块");
   if (/\x1B\[(?!4[07]m)/.test(ansi.replaceAll("\x1B[0m", ""))) throw new Error("出现意外转义");
+});
+
+check("纯文本二维码用 ██ 与空格绘制", () => {
+  const text = renderQrText(loginQrContent("plain-check"));
+  const grid = text.split("\n").map((line) => {
+    if (line.length % 2 !== 0) throw new Error("行宽不是偶数字符");
+    return Array.from({ length: line.length / 2 }, (_, i) => line.slice(i * 2, i * 2 + 2) === "██");
+  });
+  const size = grid.length;
+  if (size < 21) throw new Error("size=" + size);
+  if (grid.some((row) => row.length !== size)) throw new Error("non-square");
+  for (let i = 0; i < 4; i += 1) {
+    if (grid[i].some(Boolean)) throw new Error("上静区不干净");
+    if (grid[size - 1 - i].some(Boolean)) throw new Error("下静区不干净");
+    if (grid.some((row) => row[i])) throw new Error("左静区不干净");
+    if (grid.some((row) => row[size - 1 - i])) throw new Error("右静区不干净");
+  }
+  if (!grid.some((row) => row.some(Boolean))) throw new Error("二维码没有深色模块");
+});
+
+check("非 TTY / NO_COLOR 时自动回退纯文本二维码", () => {
+  const content = loginQrContent("fallback-check");
+  const plain = renderQrForOutput(content, { isTty: false, noColor: false });
+  const ansi = renderQrForOutput(content, { isTty: true, noColor: false });
+  const noColor = renderQrForOutput(content, { isTty: true, noColor: true });
+  if (!plain.includes("██")) throw new Error("非 TTY 未回退纯文本");
+  if (!ansi.includes(ANSI_CELL)) throw new Error("TTY 未使用 ANSI");
+  if (!noColor.includes("██")) throw new Error("NO_COLOR 未回退纯文本");
 });
 
 console.log("\n" + passed + " 过 / " + failed + " 不过");
