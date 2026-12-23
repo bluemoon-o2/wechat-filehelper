@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+# 本地启动脚本 — 无需全局安装，不写入 ~/.local/bin
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+exec node "$DIR/bin/wechat-filehelper.mjs" "$@"

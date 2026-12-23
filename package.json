@@ -1,0 +1,29 @@
+{
+  "name": "wechat-filehelper",
+  "version": "0.1.0",
+  "description": "Minimal CLI and Agent Skill for sending local files/text to your own WeChat File Transfer Helper via the web protocol.",
+  "type": "module",
+  "bin": {
+    "wechat-filehelper": "./bin/wechat-filehelper.mjs"
+  },
+  "scripts": {
+    "test": "node test/protocol.test.mjs && node test/session.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "os": [
+    "linux",
+    "darwin",
+    "win32"
+  ],
+  "keywords": [
+    "wechat",
+    "filehelper",
+    "wechat-filehelper",
+    "agent-skill",
+    "cli"
+  ],
+  "license": "MIT",
+  "private": true
+}

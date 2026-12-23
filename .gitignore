@@ -1,0 +1,16 @@
+node_modules/
+.DS_Store
+*.log
+
+# Local login state and runtime data (never commit)
+.wechat-filehelper/
+session.json
+pending.json
+last-error.json
+history.json
+recent.json
+qr.jpg
+qr.jpeg
+qr.png
+qr.webp
+downloads/
