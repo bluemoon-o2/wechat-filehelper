@@ -230,7 +230,7 @@ await check("uploadFile 拒绝空文件与超限文件", async () => {
   } catch (e) {
     err2 = e;
   }
-  assert.ok(err2 && /超过上限/.test(err2.message));
+  assert.ok(err2 && /超过.*上限/.test(err2.message));
   fs.rmSync(dir, { recursive: true, force: true });
 });
 

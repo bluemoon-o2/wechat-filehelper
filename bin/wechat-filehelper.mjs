@@ -15,7 +15,7 @@ const HELP = `wechat-filehelper ${VERSION} — 把本地文件/文字发到自�
   wechat-filehelper login                      在终端打印登录二维码（首次使用）
   wechat-filehelper wait [秒]                  等待扫码确认（默认 300 秒）
   wechat-filehelper status                     查看登录状态
-  wechat-filehelper send <文件路径>            发送文件（单文件 ≤100MB）
+  wechat-filehelper send <文件路径>            发送文件（单文件 ≤25MB）
   wechat-filehelper text <文字...>             发送文字
   wechat-filehelper list [--limit N]           查看文件传输助手中的最近文件
   wechat-filehelper pull <msgId> [--dest DIR]  下载文件到本地
